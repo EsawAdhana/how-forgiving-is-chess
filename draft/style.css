@@ -1,0 +1,137 @@
+/* The look: serif text, Franklin sans for charts, quiet axes, values labeled on the marks, and
+   underlined text buttons. Light only. */
+:root { color-scheme: light; }
+body { margin: 0; background: #fff; color: #121212; font-family: "Source Serif 4", Georgia, serif; }
+/* 740px of text is about 81 characters a line at 20px, a little past the usual 45 to 75 (Bringhurst),
+   which 680px hit exactly. It's 740 so the first chart's title fits on one line (it needs 737px). */
+/* main is as wide as the window minus anything beside the page (lavish2's tutor panel pads <html>),
+   and the layout rules below ask main's width instead of the window's */
+main { container-type: inline-size; }
+.page { max-width: 740px; margin: 0 auto; padding: 56px 20px 96px; }
+/* On a wide screen, the color key and rating menu sit in the right margin, 40px from the text and
+   200px wide. The text stays centered when the window has room for that, and moves left just
+   enough when it doesn't (780px is .page with its padding, and 1020px reaches the key's right edge
+   plus a 20px gap). */
+@container (min-width: 1040px) {
+  .page { margin-left: max(0px, min(calc((100% - 780px) / 2), calc(100% - 1020px))); margin-right: 0; }
+}
+p { font-size: 20px; line-height: 1.6; margin: 0 0 22px; text-wrap: pretty; } /* pretty: no one-word last line */
+/* balance: a title that wraps splits into even lines instead of leaving a few words on the last */
+h1, h2, .chart-title { text-wrap: balance; }
+h1 { font-weight: 700; font-size: 44px; line-height: 1.12; letter-spacing: -0.01em; margin: 0 0 16px; }
+h2 { font-family: "Libre Franklin", sans-serif; font-size: 24px; font-weight: 700; margin: 60px 0 14px; }
+.dek { font-size: 22px; line-height: 1.45; color: #555; }
+.byline { font: 500 14px "Libre Franklin", sans-serif; color: #333; padding-top: 14px; border-top: 1px solid #ddd; margin-bottom: 40px; }
+/* color words in the text, matching the charts (helpers.js has the same colors) */
+.k { font-weight: 700; } .k.low { color: #7b3fa0; } .k.high { color: #1b7a5a; } .k.mid { color: #767676; }
+.k.blunder { color: #c4501f; } .k.you { color: #121212; }
+
+figure { margin: 40px 0 48px; }
+.chart-title { font: 700 18px/1.3 "Libre Franklin", sans-serif; margin: 0 0 4px; }
+.chart-sub { font: 400 15px/1.45 "Libre Franklin", sans-serif; color: #555; margin: 0 0 14px; }
+.chart svg { display: block; font-family: "Libre Franklin", sans-serif; overflow: visible; }
+.chart .domain, .chart .tick line { display: none; }
+.chart .tick text { fill: #666; font-size: 12px; }
+/* text in a chart never catches the mouse, so the bar or dot under it still shows its tooltip */
+.chart svg text { pointer-events: none; }
+.chart .grid .tick line { display: block; stroke: #e6e6e6; }
+.label { font-size: 13px; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.label.inside { stroke: none; } /* a label inside a bar needs no white outline */
+.nowrap { white-space: nowrap; }
+
+.buttons { margin: 0 0 10px; font: 14px "Libre Franklin", sans-serif; }
+.buttons button { font: 500 14px "Libre Franklin", sans-serif; background: none; border: 0; border-bottom: 2px solid transparent;
+  padding: 3px 0; margin-right: 16px; color: #666; cursor: pointer; }
+.buttons button.on { color: #121212; border-bottom-color: currentColor; }
+.swatch { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+
+.tip { position: fixed; z-index: 10; pointer-events: none; opacity: 0; box-sizing: border-box; max-width: calc(100vw - 16px); background: #fff; border: 1px solid #ccc;
+  padding: 6px 9px; font: 12px/1.45 "Libre Franklin", sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.methods { margin-top: 64px; padding-top: 8px; border-top: 1px solid #ddd; }
+.methods p { font: 15px/1.6 "Libre Franklin", sans-serif; color: #555; }
+
+/* v0: the two lede games, side by side (stacked on phones) */
+.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 28px 32px; margin-top: 8px; }
+.game { font-family: "Libre Franklin", sans-serif; outline-offset: 6px; }
+.game-name { font: 700 15px "Libre Franklin", sans-serif; margin: 0; }
+.game-meta { font: 14px "Libre Franklin", sans-serif; color: #555; margin: 0 0 10px; }
+.game-board svg { width: 100%; height: auto; }
+.game-ctrl { margin: 10px 0 4px; }
+.game-ctrl button { margin-right: 14px; }
+.game-cap { font: 14px/1.5 "Libre Franklin", sans-serif; color: #333; min-height: 9em; margin: 6px 0 0; }
+.chart .crosshair { stroke: #121212; stroke-width: 1; opacity: 0.35; }
+.chart .axis-note { fill: #555; font-size: 12px; }
+.board .last-move { fill: rgb(155 199 0 / .41); }
+.board .coord { font: 700 9px "Libre Franklin", sans-serif; }
+
+/* v1 and v2: the real game under each chart. The board sits on the left, and the line, buttons,
+   and caption stack on its right (on a phone, everything stacks). */
+.example { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e2e2; }
+.example .game { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 24px; align-items: start; }
+.example .game > * { grid-column: 1 / -1; }
+.example .game-board { grid-column: 1; grid-row: 4 / span 3; }
+.example .game-line { grid-column: 2; grid-row: 4; }
+.example .game-ctrl { grid-column: 2; grid-row: 5; margin-top: 0; }
+.example .game-cap { grid-column: 2; grid-row: 6; min-height: 0; }
+.game-note { font: 14px/1.5 "Libre Franklin", sans-serif; color: #333; margin: 0 0 12px; }
+.game-note .another { font: inherit; color: #121212; background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) { .example .game { display: block; } }
+
+/* the source line under every chart */
+.note { font: 13px/1.5 "Libre Franklin", sans-serif; color: #666; margin: 12px 0 0; }
+.methods a { color: inherit; }
+/* the asterisk after the engine sample's size, and its note at the end of About the data */
+a.fn { color: inherit; text-decoration: none; padding: 0 2px; }
+a.fn:hover { text-decoration: underline; }
+.methods .fn-note { font-size: 14px; scroll-margin-top: 24px; }
+
+/* The reading guide (the color key) and the "My rating" menu, which stay in view from the first
+   section to the end of the article. On a narrow screen, there's no margin to put them in, so the
+   key sits in the text and the menu, in its own strip under it, sticks to the top of the screen
+   as you scroll. (display: contents lets the menu stick within all of div.guided, not just the
+   key's own box.) */
+.guided { position: relative; }
+.reading-guide, .guide-box { display: contents; }
+.reading-guide p { border-left: 3px solid #ddd; padding-left: 16px; font-size: 18px; margin: 36px 0 12px; }
+.you-label { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  font: 500 14px "Libre Franklin", sans-serif; margin: 0 0 36px; padding: 8px 0;
+  background: #fff; border-top: 1px solid #e2e2e2; border-bottom: 1px solid #e2e2e2; }
+/* On a wide screen, the key and the menu are one box in the right margin (.page's margin-left in
+   the top rule leaves room for it), with the menu first. The box sticks 32px from the top. */
+@container (min-width: 1040px) {
+  .reading-guide { display: block; position: absolute; top: 0; bottom: 0; left: calc(100% + 40px); width: 200px; }
+  .guide-box { display: flex; flex-direction: column; position: sticky; top: 32px; border-left: 3px solid #ddd; padding-left: 14px; }
+  .reading-guide p { border: 0; padding: 0; margin: 0; font: 14px/1.5 "Libre Franklin", sans-serif; color: #444; }
+  .you-label { order: -1; position: static; display: block; margin: 0 0 14px; padding: 0; border: 0; background: none;
+    font-weight: 700; }
+  .you-label .you-pick { display: block; width: 100%; margin: 6px 0 0; }
+}
+/* the menu drawn plainly instead of the browser's own style, with a small arrow on the right */
+.you-pick { font: 500 14px "Libre Franklin", sans-serif; color: #121212; margin: 0; padding: 5px 28px 5px 9px;
+  appearance: none; border: 1px solid #999; border-radius: 3px; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23121212' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center; }
+
+/* text that sits over lines gets a white outline */
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.tip-range { color: #767676; }
+
+/* v2: the pieces you're up, and the buttons that add or give them back */
+.lead-picker { font: 14px "Libre Franklin", sans-serif; margin: 0 0 6px; }
+.lead-now { display: flex; align-items: center; gap: 6px; min-height: 34px; }
+.lead-now > span:first-child { white-space: nowrap; }
+.lead-taken { display: inline-flex; flex-wrap: wrap; align-items: center; }
+.lead-taken button { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; }
+.lead-taken svg { width: 30px; height: 30px; }
+.lead-none { color: #767676; }
+.lead-total { font-weight: 700; font-size: 16px; }
+.lead-add { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; }
+.lead-add > span { margin-right: 8px; }
+.lead-add button { display: inline-flex; align-items: center; margin-right: 10px; color: #121212; }
+.lead-add svg { width: 24px; height: 24px; }
+.lead-add button:disabled { opacity: 0.3; cursor: default; }
+.lead-text { font: 15px/1.5 "Libre Franklin", sans-serif; color: #333; margin: 4px 0 8px; }
+@media (max-width: 520px) { .lead-add button { margin-right: 6px; } .lead-add svg { width: 22px; height: 22px; } .lead-add > span { margin-right: 4px; } }
+/* on a touch screen, taller buttons, so they're easier to hit with a finger */
+@media (pointer: coarse) { .buttons button { padding: 9px 0; } .game-note .another { padding: 6px 0; } }
+.load-error { font: 15px/1.5 "Libre Franklin", sans-serif; color: #c4501f; }

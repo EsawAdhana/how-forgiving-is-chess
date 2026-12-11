@@ -1,0 +1,6 @@
+# the games and engine scores are rebuilt by the pipeline (see README)
+/data/
+.venv/
+__pycache__/
+draft/dist/
+.DS_Store

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How much does one chess mistake cost at each rating? An interactive look at 45,000 ten-minute Lichess games scored by Stockfish.">
+<link rel="icon" href="data:,"><!-- no icon, so the browser doesn't ask for a missing favicon.ico -->
+<title>How forgiving is chess?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body>
+<!--
+  "How forgiving is chess?", my CS 448B final project. Each <span data-fact="name"> is filled in by
+  js/facts.js from data/draft.json, which pipeline/build_draft.py makes from the Lichess games.
+  pipeline/bundle_draft.py inlines everything into one file (dist/index.html, served as the site).
+-->
+<main>
+<div class="page">
+  <h1>How forgiving is chess?</h1>
+  <p class="dek">At low ratings, a won chess game is never really won. I had a chess engine score every move of 45,000 ten-minute Lichess games to see how much a single mistake costs at each rating.</p>
+  <p class="byline">Esaw Adhana · CS 448B, Fall 2026</p>
+
+  <p>On move 14 of a Lichess game between two players rated under 800, White made a move that dropped their chance of winning from 57% to 2%. On the very next move, Black gave it all back with a move that dropped their own chance from 98% to 5%, and White went on to checkmate them 16 moves later.</p>
+  <p>In another game, between two players rated 2200 and up, neither player made a blunder for 27 moves, but White still fell from about even to a 29% chance, mostly on move 16, with a mistake just short of a blunder. On move 28, White made the game's only blunder, which further dropped their chance of winning to 12%, and they resigned four moves later.</p>
+  <figure id="v0">
+    <figcaption>
+      <p class="chart-title">The under-800 game swung back and forth, while the 2200+ game only went one way</p>
+      <p class="chart-sub">The line is White's chance of winning after each move, according to the Stockfish chess engine, and the <span class="k blunder">orange</span> dots are blunders (filled for the loser's, hollow for the winner's). Each game opens on its key move, and you can step through it with its buttons or the arrow keys, or drag along its line.</p>
+    </figcaption>
+    <div class="chart games"></div>
+    <p class="note">Source: two ten-minute (10+5) games from the Lichess open database, scored by Stockfish and picked by rule from my engine sample, as described in About the data.</p>
+  </figure>
+
+  <p>Both games have the usual number of blunders for their rating (four and one, respectively), but they play out very differently. Under 800, a lost position wasn't really lost, since the opponent handed it right back. In the 2200+ game, White was already losing before their one blunder, and that blunder was enough to end it. This got me wondering how forgiving chess is at each rating, or in other words, how often players at each level get away with their mistakes.</p>
+  <p>To find out, I took <span data-fact="n_games"></span> rated ten-minute Lichess games between evenly matched players and had the Stockfish engine score every move of <span data-fact="sf_per"></span> random games from each of the nine rating groups (<span data-fact="sf_games"></span> in all). I found that chess mostly gets less forgiving a little at a time as ratings rise, to the point where a queen lead under 800 is only a little safer than a single piece at 2200 and up. I also found that strong players usually don't go from even to lost in one move, since they're already behind before the move that loses the game.</p>
+
+  <p>A player's chance of winning here is Lichess's conversion of Stockfish's score into a percentage, and I call a move a blunder when it drops the mover's own chance by 15 points or more, the same line Lichess uses. Games are grouped by the two players' average rating, and the two players are always within 150 points of each other (ie. looking at only "fair"/equally matched games).</p>
+
+  <!-- The color key and the "My rating" menu stay in view next to every chart: in the right margin
+       on a wide screen, and on a narrow one, the menu sticks to the top of the screen (style.css).
+       Both stop at About the data, where this <div> ends. -->
+  <div class="guided">
+  <aside class="reading-guide" aria-label="Chart colors and your rating">
+    <div class="guide-box">
+      <p>Every chart uses the same colors: <span class="k low">purple</span> for the <span class="nowrap">under-800</span> group, <span class="k high">green</span> for 2200 and up, <span class="k mid">gray</span> for the groups in between, and <span class="k blunder">orange</span> for blunders. If you play on Lichess, you can pick your rapid rating here, and your group will show up in <span class="k you">black</span>.</p>
+      <label class="you-label">My Lichess rapid rating <select class="you-pick"></select></label>
+    </div>
+  </aside>
+
+  <h2>Do mistakes get punished?</h2>
+  <p>Blunders get rarer as ratings rise, from <span data-fact="bl_lo"></span> of all moves under 800 to <span data-fact="bl_hi"></span> at 2200 and up, but they never go away. Even at 2200 and up, the player who won made at least one in <span data-fact="wb_hi"></span> of decisive games. I think the more interesting question is what happens right after one, so for every blunder, I looked at the opponent's very next move. If it cost them 15 or more points of their own chance, I count it as a blunder right back, like Black's reply in the first game (passing up what the blunder gave away counts too, if that costs as much).</p>
+  <figure id="v1">
+    <figcaption>
+      <p class="chart-title">A blunder gets a blunder right back <span data-fact="back_lo"></span> of the time under 800, and <span data-fact="back_hi"></span> of the time at 2200+</p>
+      <p class="chart-sub">Each bar is every blunder in one group, split by what the opponent's very next move cost them: 15 or more points (blundered right back), 5 to 15 (gave some back), or under 5 (kept it). The black ticks are 95% ranges (short, since every bar has thousands of blunders), and clicking a kind, or any part of a bar, moves that kind to the bottom. Clicking a bar also shows a real blunder of that kind from that group on the board below.</p>
+    </figcaption>
+    <div class="buttons"></div>
+    <div class="chart"></div>
+    <div class="chart example"></div>
+    <p class="note">Source: my engine sample, <span data-fact="sf_games"></span> rated 10+5 Lichess games scored by Stockfish, with <span data-fact="after_n"></span> blunders per group.</p>
+  </figure>
+  <p>The middle slice, giving some of it back, stays around <span data-fact="some_lo"></span> to <span data-fact="some_hi"></span> in every group, so the whole difference is between blundering right back and keeping it. Over a whole game, that adds up. Under 800, the player who ended up losing had a 90% or better chance of winning right after one of their own moves in <span data-fact="crush_lo"></span> of decisive games, against <span data-fact="crush_hi"></span> at 2200 and up.</p>
+
+  <h2>How big a lead is safe?</h2>
+  <p>Stockfish measures a lead in pawns, where 3 pawns is about a knight or bishop and 9 about a queen, and I only count a lead the player still has right after their own move.</p>
+  <figure id="v2">
+    <figcaption>
+      <p class="chart-title">A queen lead under 800 is only a little safer than a piece lead at 2200+</p>
+      <p class="chart-sub">It starts with a queen ahead. Add pieces to set a lead in pawns, with each piece at its usual value (a pawn is 1, a knight or bishop 3, a rook 5, and a queen 9), and click a piece you're up to give it back. The black line shows how often players who got at least that far ahead still lost, and the gray lines are the other leads (hover over or tap one for its numbers). The 95% ranges are about the size of the dots. Click a group's dot to see a real game from that group where a player got that far ahead and still lost.</p>
+    </figcaption>
+    <div class="lead-picker"></div>
+    <p class="lead-text"></p>
+    <div class="chart"></div>
+    <div class="chart example"></div>
+    <p class="note">Source: the same engine sample, with <span data-fact="lead_n1"></span> players per group who got 1 pawn ahead and <span data-fact="lead_n9"></span> who got 9 ahead.</p>
+  </figure>
+  <p>I think the shaky leads also fit with how rarely players under 800 resign, since resignation ends <span data-fact="rs_lo"></span> of their games, against <span data-fact="rs_hi"></span> at 2200 and up. With leads this easy to lose, playing on seems pretty reasonable, especially since finishing a game is hard too: players under 800 miss their first chance at a mate in one (a move that checkmates right away) <span data-fact="m1_lo"></span> of the time, against <span data-fact="m1_hi"></span> at 2200 and up.</p>
+
+  <h2>How do strong players lose?</h2>
+  <p>If strong players rarely give a game back, I wanted to know how they lose in the first place. For each decisive game, I found the move where the loser's position became lost for good (5 or more pawns down, and never better than 3 pawns down after it). In <span data-fact="none_lo"></span> to <span data-fact="none_hi"></span> of decisive games, depending on the group, the loser never got that far behind, so those games are left out here. Under 800, that one move took the loser from about even, or ahead, to lost in <span data-fact="om_lo"></span> of these games. At 2200 and up, it was only <span data-fact="om_hi"></span>, since the loser was usually already behind, like White at 29% before their one blunder in the second game.</p>
+
+  <h2>What it adds up to</h2>
+  <p>To answer the question from the start, chess mostly gets less forgiving gradually, a bit with almost every 200 rating points. The main takeaway here is that the lower you're rated, the more a single mistake can still be undone, so a lost position is likely still worth playing on. As famous grandmaster Savielly Tartakower once said, "No one ever won a game by resigning."</p>
+  <p id="you-text" hidden></p>
+  </div>
+
+  <div class="methods">
+    <h2>About the data</h2>
+    <p>I used every rated 10+5 game on Lichess (ten minutes each, plus five seconds a move) played on <span data-fact="dates"></span>, which came to <span data-fact="n_games"></span> games between evenly matched players. From those, I picked <span data-fact="sf_cell_max"></span> games at random from each rating group (<span data-fact="sf_games"></span> in all) and had Stockfish score every position at 10,000 nodes. I didn't use Lichess's own engine scores, since Lichess only has them for games a player asked it to analyze, and those lean toward longer games, especially at low ratings. How games end and the missed mates come from every game, not just the ones Stockfish scored.</p>
+    <p>The charts show 95% ranges, and I only call two groups different when their ranges don't overlap. In the lead chart, draws count as not lost. The blunder-right-back gap also holds when I only count blunders made while neither player was more than 1.5 pawns ahead (<span data-fact="bc_lo"></span> under 800 against <span data-fact="bc_hi"></span> at 2200 and up), and running low on time doesn't seem to explain why lower-rated players blunder more, since under 800, only <span data-fact="tt_lo"></span> of moves in close positions from move <span data-fact="late_move"></span> on were made with under 30 seconds left (against <span data-fact="tt_hi"></span> at 2200 and up). To check that 10,000 nodes is deep enough, I re-scored the positions around 100 random blunders under 800 and 100 at 2200+ at 1,000,000 nodes, and in both groups, 87 of the 100 were still blunders.</p>
+    <p>The two games at the top were picked by a fixed rule from the first 6,902 games Stockfish scored, as games with a typical number of blunders for their group, and the real games under the other charts were picked at random, three for every bar and dot. The players' names and exact ratings are left out.</p>
+    <p>References and credits: the games come from the <a href="https://database.lichess.org/">Lichess open database</a>, which is in the public domain, and positions were scored with <a href="https://stockfishchess.org/">Stockfish</a> through the <a href="https://python-chess.readthedocs.io/">python-chess</a> library. The chance of winning uses <a href="https://lichess.org/page/accuracy">Lichess's formula</a>, the charts use <a href="https://d3js.org/">D3</a> version 7, and the boards copy Lichess's default look, with Colin M.L. Burnett's chess pieces (GPL) taken from python-chess. I did this project alone. I used Claude Code to help write the data pipeline and some of the chart code.</p>
+    <p>The code, including the data pipeline, is on GitHub at <a href="https://github.com/EsawAdhana/how-forgiving-is-chess"><span class="nowrap">github.com/EsawAdhana/</span><wbr><span class="nowrap">how-forgiving-is-chess</span></a>.</p>
+  </div>
+</div>
+</main>
+<div id="tip" class="tip"></div>
+<!-- the chess board, then the chart code (one file per chart; main.js draws them all) -->
+<script src="js/pieces.js"></script>
+<script src="js/board.js"></script>
+<script src="js/helpers.js"></script>
+<script src="js/facts.js"></script>
+<script src="js/game-chart.js"></script>
+<script src="js/after-chart.js"></script>
+<script src="js/lead-chart.js"></script>
+<script src="js/examples.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
